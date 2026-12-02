@@ -65,7 +65,6 @@ def _has(token: TokenResult, **kwargs) -> TokenAnalysis | None:
 
 
 def parse_tokens(text: str, tokens: list[TokenResult]) -> ParseResponse:
-    words = [t for t in tokens if t.analyses or t.original.strip() not in (",", ";", ":", ".", "!", "?")]
     # main verb: first finite verb (indicative/subjunctive/imperative)
     verb: TokenAnalysis | None = None
     verb_idx = -1
@@ -248,7 +247,8 @@ def parse_tokens(text: str, tokens: list[TokenResult]) -> ParseResponse:
                     tokens=pair,
                     kind="ablative absolute",
                     explanation="Noun + participle both in the ablative, grammatically detached from the main clause."))
-                used.add(i); used.add(j)
+                used.add(i)
+                used.add(j)
                 break
         else:
             lem = (a.lemma or "").lower()

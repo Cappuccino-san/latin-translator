@@ -23,6 +23,7 @@ import functools
 import html
 import json
 from pathlib import Path
+from typing import TypedDict
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -30,10 +31,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from .pipeline import analyze_text, get_analyzer, parse_text
-from .schemas import (AeneidLine, AnalyzeRequest, AnalyzeResponse,
-                      LemmatizeRequest, LemmatizeResponse, ParseRequest,
-                      ParseResponse, VirgilCatalogWork, VirgilLine,
-                      VirgilTranslationLine, VirgilTranslationResponse)
+from .schemas import (
+    AeneidLine,
+    AnalyzeRequest,
+    AnalyzeResponse,
+    LemmatizeRequest,
+    LemmatizeResponse,
+    ParseRequest,
+    ParseResponse,
+    VirgilCatalogWork,
+    VirgilLine,
+    VirgilTranslationLine,
+    VirgilTranslationResponse,
+)
 
 app = FastAPI(title="Latin NLP API", version="0.2.0",
               description="Lexer -> morphology -> dictionary -> parser for Latin. See docs/API.md for typed schemas and examples.")
@@ -66,9 +76,15 @@ AENEID_1_11_FILE = Path(__file__).resolve().parents[2] / "data" / "aeneid" / "bo
 AENEID_12_33_FILE = Path(__file__).resolve().parents[2] / "data" / "aeneid" / "book1_12_33.txt"
 AENEID_FILE = AENEID_1_11_FILE
 
+class VirgilWorkMeta(TypedDict):
+    title: str
+    books: int
+    lines: int
+
+
 VIRGIL_DIR = Path(__file__).resolve().parents[2] / "data" / "virgil"
 VIRGIL_TRANS_DIR = VIRGIL_DIR / "translation"
-VIRGIL_WORKS = {
+VIRGIL_WORKS: dict[str, VirgilWorkMeta] = {
     "aeneid": {"title": "Aeneid", "books": 12, "lines": 9897},
     "eclogues": {"title": "Eclogues", "books": 10, "lines": 830},
     "georgics": {"title": "Georgics", "books": 4, "lines": 2188},
@@ -92,7 +108,7 @@ def load_translation_data(work: str, book: int) -> dict | None:
         return None
     try:
         return json.loads(f.read_text(encoding="utf-8"))
-    except Exception:
+    except (OSError, json.JSONDecodeError):
         return None
 
 
@@ -319,14 +335,14 @@ def virgil_translation(
 
     tot = tdata.get("total_latin_lines", 99999)
     s = max(1, start)
-    e = min(tot, end if end >= s else s)
+    e = min(tot, max(end, s))
     if s > tot:
         return VirgilTranslationResponse(
             work=w, book=book, start=start, end=end, available=False
         )
 
     pass_text, lines = extract_translation_text(tdata, s, e)
-    if not pass_text and not any(l.text for l in lines):
+    if not pass_text and not any(line.text for line in lines):
         return VirgilTranslationResponse(
             work=w, book=book, start=start, end=end, available=False
         )
