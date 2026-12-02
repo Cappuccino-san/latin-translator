@@ -55,22 +55,22 @@ def main(argv: list[str] | None = None) -> int:
                 _print_token(t)
         return 0
     if args.cmd == "parse":
-        res = parse_text(args.text)
+        parsed = parse_text(args.text)
         if args.json:
-            print(res.model_dump_json(indent=2))
+            print(parsed.model_dump_json(indent=2))
             return 0
         print(args.text)
-        print(f"verb: {res.verb.form if res.verb else '?'} ({res.verb.lemma if res.verb else ''})")
-        print(f"subject: {res.subject} -- {res.subject_explanation}")
-        print(f"object: {res.direct_object} -- {res.object_explanation}")
-        for ab in res.ablatives:
+        print(f"verb: {parsed.verb.form if parsed.verb else '?'} ({parsed.verb.lemma if parsed.verb else ''})")
+        print(f"subject: {parsed.subject} -- {parsed.subject_explanation}")
+        print(f"object: {parsed.direct_object} -- {parsed.object_explanation}")
+        for ab in parsed.ablatives:
             print(f"ablative: {' '.join(ab.tokens)} [{ab.kind}] -- {ab.explanation}")
-        for ind in res.indirect_statements:
+        for ind in parsed.indirect_statements:
             print(f"indirect statement: subject={ind.subject_accusative}, inf={ind.infinitive} -- {ind.explanation}")
-        for pp in res.prepositional_phrases:
+        for pp in parsed.prepositional_phrases:
             print(f"prep phrase: {' '.join(pp.tokens)} [{pp.kind}] -- {pp.explanation}")
         print("tokens:")
-        for t in res.tokens:
+        for t in parsed.tokens:
             if t.analyses:
                 _print_token(t)
         return 0

@@ -105,8 +105,8 @@ def parse_tokens(text: str, tokens: list[TokenResult]) -> ParseResponse:
                 # vocative address: nominative form + following comma + imperative verb
                 if verb.mood == "imperative" and i + 1 < len(tokens) and tokens[i + 1].original == ",":
                     continue
-                a = _has(t, case="nominative")
-                if a and a.number == verb.number and a.pos in ("noun", "pronoun", "adjective"):
+                nom = _has(t, case="nominative")
+                if nom and nom.number == verb.number and nom.pos in ("noun", "pronoun", "adjective"):
                     subject.append(t.original)
                     used_indices.add(i)
                     break
@@ -189,8 +189,8 @@ def parse_tokens(text: str, tokens: list[TokenResult]) -> ParseResponse:
     for i, t in enumerate(tokens):
         if i in used_indices:
             continue
-        a = _has(t, case="accusative")
-        if not a or a.pos not in ("noun", "pronoun", "adjective"):
+        acc = _has(t, case="accusative")
+        if not acc or acc.pos not in ("noun", "pronoun", "adjective"):
             continue
         prev_lemma = None
         if i > 0:
@@ -213,8 +213,8 @@ def parse_tokens(text: str, tokens: list[TokenResult]) -> ParseResponse:
     for i, t in enumerate(tokens):
         if i in used:
             continue
-        a = _has(t, case="ablative")
-        if not a:
+        abl = _has(t, case="ablative")
+        if not abl:
             continue
         prev_lemma = None
         if i > 0:
@@ -241,7 +241,7 @@ def parse_tokens(text: str, tokens: list[TokenResult]) -> ParseResponse:
             if j == i or j in used:
                 continue
             b = _has(tokens[j], case="ablative")
-            if b and b.mood == "participle" and b.gender == a.gender and b.number == a.number:
+            if b and b.mood == "participle" and b.gender == abl.gender and b.number == abl.number:
                 pair = [t.original, tokens[j].original] if i < j else [tokens[j].original, t.original]
                 ablatives.append(AblativeConstruction(
                     tokens=pair,
@@ -251,7 +251,7 @@ def parse_tokens(text: str, tokens: list[TokenResult]) -> ParseResponse:
                 used.add(j)
                 break
         else:
-            lem = (a.lemma or "").lower()
+            lem = (abl.lemma or "").lower()
             has_modifier = False
             for adj_i in (i - 1, i + 1):
                 if 0 <= adj_i < len(tokens):
