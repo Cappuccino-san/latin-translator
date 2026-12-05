@@ -208,7 +208,7 @@ def _verb_present(e: Entry, conj: int) -> list[_Form]:
     """Present / imperfect / future / subjunctive / imperative / infinitive."""
     stem = (e.stem or "").lower()
     inf = (e.infinitive or "").lower()
-    inf_stem = inf[:-2] if inf.endswith("re") else inf  # amare->ama-, etc.
+    inf_stem = inf.removesuffix("re")  # amare->ama-, etc.
     out: list[_Form] = []
     nums = ["singular", "singular", "singular", "plural", "plural", "plural"]
 
