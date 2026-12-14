@@ -1,6 +1,7 @@
 # Latin NLP — Structured Latin Natural Language Processing & Translation
 
-[![CI](https://github.com/Cappuccino-san/latin-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/Cappuccino-san/latin-translator/actions/workflows/ci.yml)
+[![CI](https://github.com/Cappuccino-san/latin-translator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Cappuccino-san/latin-translator/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Cappuccino-san/latin-translator)](https://github.com/Cappuccino-san/latin-translator/releases)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Pydantic v2](https://img.shields.io/badge/Pydantic-v2-E92063.svg?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
